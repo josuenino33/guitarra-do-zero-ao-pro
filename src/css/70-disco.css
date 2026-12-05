@@ -1,0 +1,8 @@
+.disco{max-width:460px;margin:0 auto}
+.disco svg{width:100%;height:auto;display:block}
+.disco .cell{stroke:#f0d28a;stroke-width:1}
+.disco text{text-anchor:middle;dominant-baseline:central;fill:#f0d28a;font-weight:700;pointer-events:none}
+.disco .hit{cursor:pointer}
+.disco-list{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;text-align:center}
+.disco-list div{border:1px solid var(--wood);border-radius:8px;padding:6px 0}
+.disco-list small{display:block;opacity:.7}

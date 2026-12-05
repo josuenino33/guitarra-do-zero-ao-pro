@@ -633,6 +633,15 @@ details[data-formbox] > summary::-webkit-details-marker { display: none; }
 .lesson-head h1.voz-on { box-shadow: 0 0 0 4px var(--accent-soft); }
 .voz-test-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .voz-test-row select { max-width: 100%; min-width: 0; flex: 1 1 200px; }
+
+.disco{max-width:460px;margin:0 auto}
+.disco svg{width:100%;height:auto;display:block}
+.disco .cell{stroke:#f0d28a;stroke-width:1}
+.disco text{text-anchor:middle;dominant-baseline:central;fill:#f0d28a;font-weight:700;pointer-events:none}
+.disco .hit{cursor:pointer}
+.disco-list{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px;text-align:center}
+.disco-list div{border:1px solid var(--wood);border-radius:8px;padding:6px 0}
+.disco-list small{display:block;opacity:.7}
 </style>
 <div class="app">
   <header class="top">
@@ -4189,15 +4198,17 @@ STYLES.estudo = 'Estudos e peças';
   );
 })();
 
-/* ===== Edição Worship: o app mostra só o que serve ao louvor =====
-   O conteúdo geral (rock, blues, metal, jazz, CAGED, modos, leitura, vida profissional…) continua
+/* ===== Edição Worship: louvor na frente, com a teoria completa =====
+   O conteúdo geral (rock, blues, metal, jazz, vida profissional…) continua
    no código, só não aparece. Para voltar ao app completo: EDICAO_ATIVA = false. */
 const EDICAO_ATIVA = true;
 const EDICAO = (() => {
   // módulos que ficam, com [nível, ordem] na edição worship
-  const MODS = { louvor1:[1, 1], m3:[2, 1], m5:[2, 2], m6:[2, 3], louvor2:[3, 1], tec:[3, 2], harm:[4, 1] };
-  const TITLES = { m3:'Tríades', m5:'Pentatônica e técnicas para solar', m6:'Escalas mais usadas: maior, menor e modos', tec:'Técnicas de expressão' };
-  const HIDE_LESSONS = ['blues', 'blues12', 'tapping', 'hibrida', 'economica', 'skipping', 'legato-avancado'];
+  const MODS = { louvor1:[1, 1], m3:[2, 1], m5:[2, 2], m6:[2, 3], louvor2:[3, 1], tec:[3, 2], harm:[4, 1],
+    // teoria completa, do básico ao avançado (o worship continua na frente de cada nível)
+    m1:[1, 2], l1:[1, 3], m2:[2, 4], m4:[2, 5], l2:[3, 4], l3:[4, 3], impro:[4, 4] };
+  const TITLES = { impro:'Arpejos e outras escalas', m2:'Intervalos e power chords', m3:'Tríades', m5:'Pentatônica e técnicas para solar', m6:'Escalas mais usadas: maior, menor e modos', tec:'Técnicas de expressão' };
+  const HIDE_LESSONS = ['blues', 'blues12', 'tapping', 'hibrida', 'economica', 'skipping', 'legato-avancado', 'fraseado', 'jazz-fusion'];
   const STYLES_OK = ['worship', 'enfeite', 'gospel', 'tecnica', 'exercicio'];
   const LICKS_TEC_OK = ['harm1'];          // de “técnica”, só os harmônicos
   const JAMS_OK = ['w-cong', 'w-68', 'w-build', 'w-amb', 'pop', 'seisoito'];
@@ -4208,12 +4219,14 @@ const EDICAO = (() => {
       { id:'w1-capo', text:'Escolho o capotraste certo para o tom do ministro', href:'#repertorio' },
       { id:'w1-cores', text:'Toco G – Dsus4 – Em7 – Cadd9 sem tirar os dedos das cordas 1 e 2', href:'#aula-louvor-cores' },
       { id:'w1-base', text:'Acompanho a base “Worship congregacional” do começo ao fim', href:'#jam-w-cong' },
-      { id:'w1-swell', text:'Faço swells de volume no tempo da música', href:'#aula-louvor-pad' } ] },
-    { n:2, title:'Tríades e escalas', sub:'Tríades nas cordas agudas, pentatônicas, escala maior, menor e modos', goals:[
+      { id:'w1-swell', text:'Faço swells de volume no tempo da música', href:'#aula-louvor-pad' },
+      { id:'w1-notas', text:'Acho qualquer nota nas cordas 6 e 5', href:'#aula-cordas65' } ] },
+    { n:2, title:'Tríades e escalas', sub:'CAGED, tríades nas cordas agudas, pentatônicas, escala maior, menor e modos', goals:[
       { id:'w2-inv', text:'Acerto 20 no treino “Qual inversão?”', href:'#triades' },
       { id:'w2-tri', text:'Toco I – V – vi – IV em tríades nas cordas 1-2-3 em três tons', href:'#triades' },
       { id:'w2-penta', text:'Toco a pentatônica maior de G da casa 7 à 12, subindo e descendo', href:'#aula-pentmaior' },
-      { id:'w2-maior', text:'Toco a escala maior de G em duas posições e a menor natural de Em', href:'#aula-maior3nps' } ] },
+      { id:'w2-maior', text:'Toco a escala maior de G em duas posições e a menor natural de Em', href:'#aula-maior3nps' },
+      { id:'w2-caged', text:'Toco as 5 formas CAGED de um acorde maior', href:'#aula-caged' } ] },
     { n:3, title:'Solos e enfeites', sub:'Delay pontilhado, notas-alvo, respostas e enfeites', goals:[
       { id:'w3-delay', text:'Calculo o delay pontilhado de qualquer música', href:'#aula-louvor-delay' },
       { id:'w3-frases', text:'Toco três frases do Jam worship junto com a base', href:'#jam-w-cong' },
@@ -4233,11 +4246,14 @@ const EDICAO = (() => {
       if (TITLES[m.id]) m.title = TITLES[m.id];
       m.lessons = m.lessons.filter(l => !HIDE_LESSONS.includes(l.id));
     }
+    const LICKS_LEITURA = new Set();
+    MODULES.forEach(m => m.lessons.forEach(l => { if (l.demo && l.demo.kind === 'staff' && l.demo.lick) [l.demo.lick].concat(l.demo.more || []).forEach(id => LICKS_LEITURA.add(id)); }));
     for (let i = LICKS.length - 1; i >= 0; i--) {
       const l = LICKS[i];
+      if (LICKS_LEITURA.has(l.id)) continue;   // melodias usadas pelas aulas de leitura
       if (!STYLES_OK.includes(l.style) || (l.style === 'tecnica' && !LICKS_TEC_OK.includes(l.id))) LICKS.splice(i, 1);
     }
-    Object.keys(STYLES).forEach(k => { if (!STYLES_OK.includes(k)) delete STYLES[k]; });
+    Object.keys(STYLES).forEach(k => { if (!STYLES_OK.includes(k) && !LICKS.some(l => l.style === k)) delete STYLES[k]; });
     if (RH.PATTERNS) for (let i = RH.PATTERNS.length - 1; i >= 0; i--) if (!LEVADAS_OK.includes(RH.PATTERNS[i].id)) RH.PATTERNS.splice(i, 1);
     const lessonIds = new Set(); MODULES.forEach(m => m.lessons.forEach(l => lessonIds.add(l.id)));
     const lickIds = new Set(LICKS.map(l => l.id));
@@ -5857,7 +5873,7 @@ V.hoje = (el) => {
 
 /* ===== Telas do Braço: dicionário de acordes e campo harmônico ===== */
 function bracoTabs(active) {
-  return `<nav class="subtabs">${[['exp', 'braco', 'Explorador'], ['dict', 'acordes', 'Dicionário de acordes'], ['campo', 'campo', 'Campo harmônico'], ['tri', 'triades', 'Tríades']]
+  return `<nav class="subtabs">${[['exp', 'braco', 'Explorador'], ['dict', 'acordes', 'Dicionário de acordes'], ['campo', 'campo', 'Campo harmônico'], ['tri', 'triades', 'Tríades'], ['disco', 'disco', 'Disco das Quintas']]
     .map(([k, h, l]) => `<a href="#${h}" class="${k === active ? 'on' : ''}">${l}</a>`).join('')}</nav>`;
 }
 V.acordes = (el) => {
@@ -5992,6 +6008,67 @@ V.triades = (el) => {
   el.addEventListener('change', e => { if (e.target.matches('[data-bpm]') && player.playing) { player.stop(); play(); } });
   paint(); newQuiz();
   return () => { player.stop(); A.setDelay(0); };
+};
+
+/* ===== Disco das Quintas: mostra só o campo harmônico do tom escolhido ===== */
+const DISCO = (() => {
+  // ordem do círculo das quintas: tom, I ii iii IV V vi vii°
+  const KEYS = [
+    'C Dm Em F G Am B°', 'G Am Bm C D Em F#°', 'D Em F#m G A Bm C#°', 'A Bm C#m D E F#m G#°',
+    'E F#m G#m A B C#m D#°', 'B C#m D#m E F# G#m A#°', 'F# G#m A#m B C# D#m E#°', 'Db Ebm Fm Gb Ab Bbm C°',
+    'Ab Bbm Cm Db Eb Fm G°', 'Eb Fm Gm Ab Bb Cm D°', 'Bb Cm Dm Eb F Gm A°', 'F Gm Am Bb C Dm E°',
+  ].map(s => s.split(' '));
+  const DEG = ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'];
+  const SLOTS = [[3, -1, 0], [0, 0, 0], [4, 1, 0], [1, -1, 1], [5, 0, 1], [2, 1, 1], [6, 0, 2]]; // grau, posição, anel
+  const R = [[78, 122], [122, 160], [160, 196]];
+  const LATIN = { C:'Dó', D:'Ré', E:'Mi', F:'Fá', G:'Sol', A:'Lá', B:'Si' };
+  const st = { key: 1, train: false };
+  const fmt = (c, latin) => c.replace(/^([A-G])([#b]?)/, (_, n, a) => (latin ? LATIN[n] : n) + (a === '#' ? '♯' : a === 'b' ? '♭' : ''));
+  const pt = (r, a) => { const t = (a - 90) * Math.PI / 180; return [r * Math.cos(t), r * Math.sin(t)]; };
+  const arc = ([r1, r2], a) => `M${pt(r2, a - 15)}A${r2} ${r2} 0 0 1 ${pt(r2, a + 15)}L${pt(r1, a + 15)}A${r1} ${r1} 0 0 0 ${pt(r1, a - 15)}Z`;
+  return { KEYS, DEG, SLOTS, R, st, fmt, pt, arc };
+})();
+
+V.disco = (el) => {
+  const D = DISCO, s = D.st, latin = U.set().latin, open = new Set();
+  const nm = c => D.fmt(c, latin);
+  el.innerHTML = `<header class="page-head"><p class="eyebrow">Braço</p><h1>Disco das Quintas</h1></header>${bracoTabs('disco')}
+    <section class="panel"><div class="disco">
+      <div class="ctrl-row" data-ctrl></div>
+      <svg viewBox="-200 -200 400 400" role="img" aria-label="Campo harmônico no círculo das quintas"></svg>
+      <p class="caption" data-msg></p>
+      <div class="disco-list"></div>
+    </div></section>`;
+  function draw() {
+    const c = D.KEYS[s.key], hid = d => s.train && !open.has(d);
+    el.querySelector('[data-ctrl]').innerHTML = U.chips('key', D.KEYS.map((k, i) => ({ v: String(i), label: nm(k[0]) })), String(s.key))
+      + U.chips('mode', [{ v: 'ver', label: 'Ver' }, { v: 'treino', label: 'Treinar' }], s.train ? 'treino' : 'ver');
+    let h = '';
+    for (let ring = 0; ring < 3; ring++) for (let off = -5; off <= 6; off++) {
+      const slot = D.SLOTS.find(x => x[2] === ring && x[1] === off), a = off * 30;
+      const base = ring === 2 ? '#9a5432' : '#1d2140';
+      if (!slot) { h += `<path class="cell" d="${D.arc(D.R[ring], a)}" fill="${base}" opacity=".25"/>`; continue; }
+      const d = slot[0], [x, y] = D.pt((D.R[ring][0] + D.R[ring][1]) / 2, a);
+      h += `<path class="cell hit" data-d="${d}" d="${D.arc(D.R[ring], a)}" fill="${d === 0 ? '#9a5432' : base}"/>`
+        + `<text x="${x}" y="${y - 5}" font-size="${ring === 0 ? 19 : 15}">${hid(d) ? '?' : nm(c[d])}</text>`
+        + `<text x="${x}" y="${y + 13}" font-size="10">${D.DEG[d]}</text>`;
+    }
+    h += `<text x="0" y="0" font-size="28" style="fill:currentColor">${nm(c[0])}</text>`;
+    el.querySelector('svg').innerHTML = h;
+    el.querySelector('.disco-list').innerHTML = c.map((x, d) => `<div>${hid(d) ? '?' : nm(x)}<small>${D.DEG[d]}</small></div>`).join('');
+    el.querySelector('[data-msg]').textContent = !s.train ? 'Aparecem só os 7 acordes do tom escolhido.'
+      : open.size === 7 ? 'Mandou bem! Escolha outro tom.' : 'Fale o acorde em voz alta e toque no ? para conferir.';
+  }
+  el.addEventListener('click', e => {
+    const chip = e.target.closest('[data-chips] .chip');
+    if (chip) {
+      if (chip.parentElement.dataset.chips === 'key') s.key = +chip.dataset.v; else s.train = chip.dataset.v === 'treino';
+      open.clear(); draw(); return;
+    }
+    const cell = e.target.closest('[data-d]');
+    if (cell && s.train) { open.add(+cell.dataset.d); draw(); }
+  });
+  draw();
 };
 
 /* ===== Biblioteca de licks ===== */
@@ -8229,6 +8306,7 @@ const APP = (() => {
     if (h === 'braco') return ['braco', el => V.braco(el)];
     if (h === 'acordes') return ['braco', el => V.acordes(el)];
     if (h === 'campo') return ['braco', el => V.campo(el)];
+    if (h === 'disco') return ['braco', el => V.disco(el)];
     if (h === 'triades') return ['braco', el => V.triades(el)];
     if (h === 'progresso') return ['progresso', el => V.progresso(el)];
     return ['trilha', el => V.trilha(el)];
