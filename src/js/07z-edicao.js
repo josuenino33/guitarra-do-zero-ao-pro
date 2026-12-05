@@ -1,12 +1,14 @@
-/* ===== Edição Worship: o app mostra só o que serve ao louvor =====
-   O conteúdo geral (rock, blues, metal, jazz, CAGED, modos, leitura, vida profissional…) continua
+/* ===== Edição Worship: louvor na frente, com a teoria completa =====
+   O conteúdo geral (rock, blues, metal, jazz, vida profissional…) continua
    no código, só não aparece. Para voltar ao app completo: EDICAO_ATIVA = false. */
 const EDICAO_ATIVA = true;
 const EDICAO = (() => {
   // módulos que ficam, com [nível, ordem] na edição worship
-  const MODS = { louvor1:[1, 1], m3:[2, 1], m5:[2, 2], m6:[2, 3], louvor2:[3, 1], tec:[3, 2], harm:[4, 1] };
-  const TITLES = { m3:'Tríades', m5:'Pentatônica e técnicas para solar', m6:'Escalas mais usadas: maior, menor e modos', tec:'Técnicas de expressão' };
-  const HIDE_LESSONS = ['blues', 'blues12', 'tapping', 'hibrida', 'economica', 'skipping', 'legato-avancado'];
+  const MODS = { louvor1:[1, 1], m3:[2, 1], m5:[2, 2], m6:[2, 3], louvor2:[3, 1], tec:[3, 2], harm:[4, 1],
+    // teoria completa, do básico ao avançado (o worship continua na frente de cada nível)
+    m1:[1, 2], l1:[1, 3], m2:[2, 4], m4:[2, 5], l2:[3, 4], l3:[4, 3], impro:[4, 4] };
+  const TITLES = { impro:'Arpejos e outras escalas', m2:'Intervalos e power chords', m3:'Tríades', m5:'Pentatônica e técnicas para solar', m6:'Escalas mais usadas: maior, menor e modos', tec:'Técnicas de expressão' };
+  const HIDE_LESSONS = ['blues', 'blues12', 'tapping', 'hibrida', 'economica', 'skipping', 'legato-avancado', 'fraseado', 'jazz-fusion'];
   const STYLES_OK = ['worship', 'enfeite', 'gospel', 'tecnica', 'exercicio'];
   const LICKS_TEC_OK = ['harm1'];          // de “técnica”, só os harmônicos
   const JAMS_OK = ['w-cong', 'w-68', 'w-build', 'w-amb', 'pop', 'seisoito'];
@@ -17,12 +19,14 @@ const EDICAO = (() => {
       { id:'w1-capo', text:'Escolho o capotraste certo para o tom do ministro', href:'#repertorio' },
       { id:'w1-cores', text:'Toco G – Dsus4 – Em7 – Cadd9 sem tirar os dedos das cordas 1 e 2', href:'#aula-louvor-cores' },
       { id:'w1-base', text:'Acompanho a base “Worship congregacional” do começo ao fim', href:'#jam-w-cong' },
-      { id:'w1-swell', text:'Faço swells de volume no tempo da música', href:'#aula-louvor-pad' } ] },
-    { n:2, title:'Tríades e escalas', sub:'Tríades nas cordas agudas, pentatônicas, escala maior, menor e modos', goals:[
+      { id:'w1-swell', text:'Faço swells de volume no tempo da música', href:'#aula-louvor-pad' },
+      { id:'w1-notas', text:'Acho qualquer nota nas cordas 6 e 5', href:'#aula-cordas65' } ] },
+    { n:2, title:'Tríades e escalas', sub:'CAGED, tríades nas cordas agudas, pentatônicas, escala maior, menor e modos', goals:[
       { id:'w2-inv', text:'Acerto 20 no treino “Qual inversão?”', href:'#triades' },
       { id:'w2-tri', text:'Toco I – V – vi – IV em tríades nas cordas 1-2-3 em três tons', href:'#triades' },
       { id:'w2-penta', text:'Toco a pentatônica maior de G da casa 7 à 12, subindo e descendo', href:'#aula-pentmaior' },
-      { id:'w2-maior', text:'Toco a escala maior de G em duas posições e a menor natural de Em', href:'#aula-maior3nps' } ] },
+      { id:'w2-maior', text:'Toco a escala maior de G em duas posições e a menor natural de Em', href:'#aula-maior3nps' },
+      { id:'w2-caged', text:'Toco as 5 formas CAGED de um acorde maior', href:'#aula-caged' } ] },
     { n:3, title:'Solos e enfeites', sub:'Delay pontilhado, notas-alvo, respostas e enfeites', goals:[
       { id:'w3-delay', text:'Calculo o delay pontilhado de qualquer música', href:'#aula-louvor-delay' },
       { id:'w3-frases', text:'Toco três frases do Jam worship junto com a base', href:'#jam-w-cong' },
@@ -42,11 +46,14 @@ const EDICAO = (() => {
       if (TITLES[m.id]) m.title = TITLES[m.id];
       m.lessons = m.lessons.filter(l => !HIDE_LESSONS.includes(l.id));
     }
+    const LICKS_LEITURA = new Set();
+    MODULES.forEach(m => m.lessons.forEach(l => { if (l.demo && l.demo.kind === 'staff' && l.demo.lick) [l.demo.lick].concat(l.demo.more || []).forEach(id => LICKS_LEITURA.add(id)); }));
     for (let i = LICKS.length - 1; i >= 0; i--) {
       const l = LICKS[i];
+      if (LICKS_LEITURA.has(l.id)) continue;   // melodias usadas pelas aulas de leitura
       if (!STYLES_OK.includes(l.style) || (l.style === 'tecnica' && !LICKS_TEC_OK.includes(l.id))) LICKS.splice(i, 1);
     }
-    Object.keys(STYLES).forEach(k => { if (!STYLES_OK.includes(k)) delete STYLES[k]; });
+    Object.keys(STYLES).forEach(k => { if (!STYLES_OK.includes(k) && !LICKS.some(l => l.style === k)) delete STYLES[k]; });
     if (RH.PATTERNS) for (let i = RH.PATTERNS.length - 1; i >= 0; i--) if (!LEVADAS_OK.includes(RH.PATTERNS[i].id)) RH.PATTERNS.splice(i, 1);
     const lessonIds = new Set(); MODULES.forEach(m => m.lessons.forEach(l => lessonIds.add(l.id)));
     const lickIds = new Set(LICKS.map(l => l.id));
